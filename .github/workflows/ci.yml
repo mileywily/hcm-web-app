@@ -1,0 +1,42 @@
+name: CI Pipeline # Nombre que aparecerá en el dashboard de GitHub Actions
+
+on: # Define qué eventos disparan este pipeline
+  push:
+    branches: [ main ] # Se ejecuta cuando subes código a main
+  pull_request:
+    branches: [ main ] # Se ejecuta cuando intentas unir código a main
+
+jobs:
+  lint-test-build-angular: # Nombre del job que invocas con 'act'
+    runs-on: ubuntu-latest # Entorno virtual seguro (Linux)
+    defaults:
+      run:
+        working-directory: ./
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4 # 1. Descarga tu código al entorno virtual
+
+      - name: Setup Node # 2. Prepara la versión de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # Alineado con tu entorno local
+          cache: 'npm'
+
+      - name: Install Dependencies # 3. Instala paquetes (npm ci es más rápido y seguro que install)
+        run: npm ci
+
+      - name: Lint code (ESLint & Prettier) # 4. Valida estándares de código (arquitectura/SOLID)
+        run: npm run lint -- --fix
+
+      - name: Run unit tests (Jest) # 5. Ejecuta la suite de Jest
+        run: npm run test
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+
+      - name: Run E2E tests (Playwright)
+        run: npm run e2e
+
+      - name: Build production bundle
+        run: npm run build -- --configuration production
+

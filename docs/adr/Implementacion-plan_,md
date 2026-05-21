@@ -1,0 +1,68 @@
+Implementation Plan: Fase 0 - Consolidación de Entorno y Estándares
+Goal
+Validar que el entorno de desarrollo sea 100% compatible con Angular 18.2+, PrimeNG 18, TypeScript 5.5 y los requerimientos de calidad (ESLint 9, Jest 30).
+
+Checklist de Validación Técnica
+[ ] Node.js: Verificar versión 18.18+ (según package.json).
+
+[ ] Framework: Angular 18.2.x (Core, CLI y SSR).
+
+[ ] UI Framework: PrimeNG 18+ (con @primeng/themes).
+
+[ ] Calidad: ESLint 9+ y Prettier integrados.
+
+[ ] Testing: Jest 30+ con @testing-library/angular.
+
+Open Questions
+[!NOTE]
+
+¿Tienes configurado algún gestor de paquetes específico (npm, pnpm, yarn)? Se recomienda pnpm para un manejo más estricto de dependencias en proyectos Angular 18.
+
+¿Necesitas que genere el archivo de configuración base de ESLint 9 siguiendo las reglas de Flat Config?
+
+----OBSERVABILIDAD
+Estrategia de Errores:
+
+Error en Build: Es un error de configuración o código roto. Prohibido el bypass.
+
+Error en E2E: Es un error de contrato (la UI no se comunica con el servicio como esperaba).
+
+Error en Jest: Es un error de lógica de negocio (tu código no hace lo que debería).
+
+CI PIPELINE
+tu pipeline lint-test-build local mediante act es un hito de calidad fundamental para un Senior Full Stack Developer.
+
+Has validado que tu entorno cumple con los estándares de Clean Architecture al integrar exitosamente:
+
+Linting: Garantizando que tu código sigue las reglas SOLID y de arquitectura.
+
+Testing: Confirmando que tu lógica de negocio (Jest) es ejecutable.
+
+Build de Producción: Asegurando que tu configuración (ng build --configuration production) es capaz de empaquetar la aplicación sin errores.
+
+Plantilla de Pull Request: .github/pull_request_template.md
+Crea este archivo en la raíz de tu proyecto. Cuando abras un PR en GitHub, esta estructura se cargará automáticamente:
+
+Markdown
+## Descripción del Cambio
+- Referencia a la tarea: [Link a la tarea si existe]
+
+## Tipo de cambio
+- [ ] Refactorización (sin cambio de funcionalidad)
+- [ ] Nueva funcionalidad
+- [ ] Corrección de error (fix)
+- [ ] Mejora de pruebas (test)
+
+## Checklist de Calidad (DoD)
+- [ ] **Arquitectura:** El código cumple con las reglas de Clean Architecture y SOLID.
+- [ ] **Testing:** He incluido pruebas de valor (Testing Library / Playwright) con cobertura > 80%.
+- [ ] **Pipeline CI:** He ejecutado `act -j lint-test-build --reuse=false` localmente y ha pasado con éxito.
+- [ ] **Estilo:** He ejecutado `npm run lint:fix` y `npm run format`.
+
+## Evidencia / Observaciones
+¿Cómo sacarle provecho a este flujo (Estrategia Senior)?
+La "Regla de los 5 minutos": Antes de subir el PR, ejecuta act. Si el resultado no es Success, está prohibido abrir el PR. Esto mantiene el historial de tu repositorio impecable y profesional.
+
+Code Review con el Agente: Cuando abras un PR, puedes pegar los cambios aquí y preguntarme: "Actúa como un Senior Reviewer. ¿Este código viola algún principio de Clean Architecture o Clean Code según nuestro CONTRIBUTING.md?". Esto te dará una segunda opinión antes de que un humano lo vea.
+
+Seguimiento de métricas: Si los tests en tu pipeline de CI tardan mucho (más de 3-5 minutos para lint-test-build), es hora de revisar si tus tests de integración están mal enfocados o si tu suite de Jest es demasiado grande. Esto es un indicador de que necesitas Lazy Loading en tus módulos de test.

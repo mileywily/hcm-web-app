@@ -6,6 +6,14 @@
 /out-tsc
 /bazel-out
 
+# Artefactos de Build (Angular)
+dist/
+tmp/
+.angular/
+
+# Dependencias
+package-lock.json.orig
+
 # Node
 /node_modules
 npm-debug.log
@@ -28,6 +36,10 @@ yarn-error.log
 !.vscode/extensions.json
 .history/*
 
+# Pruebas y Cobertura
+coverage/
+.jest-cache/
+
 # Miscellaneous
 /.angular/cache
 .sass-cache/
@@ -37,6 +49,21 @@ yarn-error.log
 testem.log
 /typings
 
+# Logs y Archivos de sistema
+*.log
+.DS_Store
+Thumbs.db
+
+
+# Playwright: Esto SÍ debe ser ignorado
+test-results/           # Resultados de ejecuciones (screenshots, videos de fallos)
+playwright-report/      # Reportes HTML generados localmente
+playwright/.cache/      # Caché interna del navegador
+
 # System files
 .DS_Store
 Thumbs.db
+
+# Entorno local
+.env
+.env.local
