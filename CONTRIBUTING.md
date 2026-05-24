@@ -150,6 +150,60 @@ Regla de Crecimiento: Si un módulo supera las 500 líneas de lógica, es obliga
 
 \* \*\*Toda prueba E2E o de integración generada debe utilizar el Page Object Model (POM) si el flujo involucra más de 3 interacciones, y debe utilizar selectores basados en Roles ARIA. Queda \* \*\*prohibido el uso de selectores CSS basados en clases o IDs de estilo.
 
+\* \*\*Estrategia de Testing: Test Data Factories
+
+\* \*\*Para garantizar pruebas unitarias y de integración resilientes, escalables y desacopladas de los datos, queda estrictamente prohibido el uso de valores "arcodeados" (hardcoded) en los \* \*\*archivos .spec.ts o .cy.ts. En su lugar, se debe utilizar el patrón Test Data Factory.
+
+\* \*\*Reglas Estrictas de Accesibilidad (a11y) y Resolución de UI:\*\*
+
+&#x20; \* \*\*Cero Redundancia ARIA:\*\* Queda estrictamente prohibido asignar un atributo `aria-label` a un elemento que ya cuenta con un `<label>` visual correctamente vinculado. Esto evita la duplicidad de anuncios en lectores de pantalla y previene errores de colisión (`Found multiple elements`) al buscar por `screen.getByLabelText` en los tests.
+
+&#x20; \* \*\*Vinculación en Componentes de Terceros:\*\* Al trabajar con componentes complejos (ej. PrimeNG), el `<label>` externo debe vincularse al input interno utilizando las propiedades nativas de la librería (como `inputId`). El uso del atributo `id` estándar queda reservado exclusivamente para elementos HTML nativos (como `<input>` o `<select>`).
+
+\* \*\*Reglas de implementación:
+
+
+
+\* \*\*Ubicación de Factories:
+
+
+
+\* \*\*Compartidas: Las factorías transversales (usuarios, configuraciones globales, objetos de sesión) deben residir en src/testing/factories/.
+
+
+
+\* \*\*Dominio Específico: Las factorías que modelan entidades exclusivas de un módulo deben residir en src/app/features/\[modulo]/testing/.
+
+\* \*\*Patrón de Creación: Todas las factorías deben exponer una función que permita sobrescribir valores mediante parámetros (overrides) para facilitar la configuración de escenarios \* \*\*específicos:
+
+
+
+\* \*\*TypeScript
+
+\* \*\*// Ejemplo de implementación estándar
+
+\* \*\*export const createMockUser = (overrides = {}) => ({
+
+\* \*\*  username: faker.internet.userName(),
+
+\* \*\*  // ... propiedades por defecto
+
+\* \*\*  ...overrides
+
+\* \*\*});
+
+\* \*\*Independencia de Test: Cada bloque it es responsable de invocar su factoría. Los datos generados deben ser locales al test para evitar el acoplamiento y asegurar la ejecución paralela \* \*\*y aislada.
+
+
+
+\* \*\*Uso de Aliases: Para mantener la limpieza en los imports, utilice siempre los path aliases configurados en tsconfig.json:
+
+
+
+\* \*\*import { createMockUser } from '@testing/factories/auth-data.factory';
+
+
+
 \* \*\*Definition of Done (DoD):\*\*
 
 &#x20; 1. Cobertura de tests unitarios > 80%.

@@ -1,27 +1,55 @@
-# HcmFront18
+# HcmWebApp
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.21.
+Este proyecto es la interfaz de gestión de capital humano diseñada bajo los estándares de Clean Architecture y SOLID. El sistema permite la autenticación, gestión de roles y perfiles, y consulta de información detallada de los trabajadores de SIDOR.
 
-## Development server
+## Arquitectura y Estructura de Capas
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+El proyecto utiliza una estructura de capas estricta. Todo nuevo componente debe respetar esta jerarquía para garantizar el desacoplamiento:
 
-## Code scaffolding
+- Core: Contiene modelos de dominio, interfaces puras, configuraciones globales, guards e interceptores. Es el círculo interno con cero dependencias.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- Shared: Componentes presentacionales (UI). Regla: Solo @Input/@Output, prohibido inyectar servicios.
 
-## Build
+- Features: Módulos de negocio (Bounded Contexts).
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+- Domain: Entidades y modelos de negocio.
 
-## Running unit tests
+- Application: Casos de Uso (orquestación de lógica de negocio).
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+- Data: Repositorios, Mappers e implementación de servicios API.
 
-## Running end-to-end tests
+- Presentation: Smart Components.
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+## Stack Tecnológico
 
-## Further help
+Framework: Angular 18+ (Standalone Components, SSR con Hydration).
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+UI Library: PrimeNG 18+ (uso de @primeng/themes).
+
+Testing: Jest 30+ y @testing-library/angular.
+
+Estado: Signals para estado local; RxJS restringido a flujos asíncronos complejos.
+
+Seguridad: Mitigación de XSS/CSRF bajo estándares OWASP.
+
+## Configuración y Desarrollo
+
+Requisitos previos
+Node.js v20+
+
+Angular CLI v18
+
+Instalación
+Instalar dependencias:
+npm install
+
+Configurar variables de entorno:
+cp .env.example .env
+
+
+npm start	 Inicia el servidor de desarrollo.
+npm run build	Genera el artefacto de producción.
+npm test	Ejecuta la suite de pruebas mediante Jest.
+npm run e2e 	Ejecuta la suite de pruebas de integracion mediante Playwright.
+
+
