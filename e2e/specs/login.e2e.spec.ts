@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { LoginPage } from './pages/login.page';
+import { LoginPage } from '../pages/login.page';
 // Uso de alias configurado en tsconfig para importar la factoría
 import { createMockLoginResponse } from '@testing/factories/auth-data.factory';
 
