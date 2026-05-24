@@ -1,0 +1,66 @@
+<div class="login-container">
+  <div class="login-panel">
+    <div class="logo-container">
+      <i class="pi pi-user login-icon"></i>
+      <h1>Sistema Integral de Salud SIDOR</h1>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-fluid">
+      <div class="field">
+        <label for="username">Usuario</label>
+        <span class="p-input-icon-left">
+          <i class="pi pi-user"></i>
+          <input
+            pInputText
+            id="username"
+            type="text"
+            formControlName="username"
+            placeholder="Introduzca el usuario"
+            [ngClass]="{ 'ng-invalid ng-dirty': isSubmitted() && form.controls.username.errors }"
+          />
+        </span>
+        @if (isSubmitted() && form.controls.username.errors?.['required']) {
+          <small class="p-error">Usuario requerido</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Clave</label>
+        <span class="p-input-icon-left">
+          <i class="pi pi-lock"></i>
+          <p-password
+            inputId="password"
+            formControlName="password"
+            [toggleMask]="true"
+            [feedback]="false"
+            placeholder="Introduzca la clave"
+            [ngClass]="{ 'ng-invalid ng-dirty': isSubmitted() && form.controls.password.errors }"
+          >
+          </p-password>
+        </span>
+        @if (isSubmitted() && form.controls.password.errors?.['required']) {
+          <small class="p-error">Clave requerida</small>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <p-message
+          severity="error"
+          [text]="errorMessage()"
+          styleClass="w-full mb-3"
+          aria-live="polite"
+        ></p-message>
+      }
+
+      <div class="button-container">
+        <p-button
+          type="submit"
+          label="Acceder"
+          [loading]="isLoading()"
+          styleClass="w-full p-button-primary"
+        >
+        </p-button>
+      </div>
+    </form>
+  </div>
+</div>
