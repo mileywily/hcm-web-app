@@ -66,3 +66,53 @@ La "Regla de los 5 minutos": Antes de subir el PR, ejecuta act. Si el resultado 
 Code Review con el Agente: Cuando abras un PR, puedes pegar los cambios aquí y preguntarme: "Actúa como un Senior Reviewer. ¿Este código viola algún principio de Clean Architecture o Clean Code según nuestro CONTRIBUTING.md?". Esto te dará una segunda opinión antes de que un humano lo vea.
 
 Seguimiento de métricas: Si los tests en tu pipeline de CI tardan mucho (más de 3-5 minutos para lint-test-build), es hora de revisar si tus tests de integración están mal enfocados o si tu suite de Jest es demasiado grande. Esto es un indicador de que necesitas Lazy Loading en tus módulos de test.
+
+Implementación de una Factoría (Senior Grade)
+Crea un archivo src/app/testing/auth-data.factory.ts:
+
+TypeScript
+import { faker } from '@faker-js/faker'; // Instala con: npm install --save-dev @faker-js/faker
+
+export const createMockUser = () => ({
+  username: faker.internet.userName(),
+  password: faker.internet.password({ length: 8 }),
+  ci: faker.string.numeric(8)
+});
+2. Refactorización de tu Test
+Ahora, tu test no sabe qué usuario está usando, solo que es un usuario válido:
+
+TypeScript
+import { createMockUser } from '../../../testing/auth-data.factory';
+
+it('debe navegar al menu-principal tras login exitoso', async () => {
+  const userData = createMockUser(); // <-- Datos dinámicos
+  const mockEmployee = { siglado: userData.username, ci: userData.ci };
+
+  mockLoginUseCase.execute.mockReturnValue(of({ employee: mockEmployee, token: 'token-123' }));
+
+  const { fixture } = await setup();
+  const component = fixture.componentInstance;
+
+  // Usamos los datos de la factoría, no datos "arcodeados"
+  component.form.controls['username'].setValue(userData.username);
+  component.form.controls['password'].setValue(userData.password);
+
+  await userEvent.click(screen.getByRole('button', { name: /Acceder/i }));
+
+  expect(mockAuthState.login).toHaveBeenCalledWith(mockEmployee, 'token-123');
+});
+¿Por qué esta es la práctica oficial recomendada?
+Resiliencia: Si la regla de negocio para el formato de usuario cambia (ej: debe tener 10 caracteres), solo cambias la factoría, no 50 archivos de tests.
+
+Detección de errores reales: Al usar datos aleatorios (vía faker), el test podría encontrar casos límite (ej: caracteres especiales que rompen tu componente) que nunca encontrarías con un hardcoded admin.
+
+Documentación Viva: El test ahora documenta que la prueba no depende de un usuario "admin", sino de cualquier usuario válido según la arquitectura del sistema.
+
+Tu próximo paso hacia la excelencia
+Instala faker (npm install --save-dev @faker-js/faker).
+
+Crea tu factoría.
+
+Reemplaza todos los datos "arcodeados" en tus tests actuales.
+
+¿Te parece si refactorizamos este LoginComponent.spec.ts usando esta estrategia para dejarlo listo para producción?
