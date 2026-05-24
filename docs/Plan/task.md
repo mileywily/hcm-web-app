@@ -26,11 +26,13 @@
 # Validar la integridad del proyecto y las dependencias instaladas
 - [x] npm list jest jest-preset-angular
 - [x] npm start   # o: ng serve
-- [x] npm test
+- [x] npm run test -- --coverage
 - [x] npm run e2e
 - [x] npx playwright show-report
 - [x] npm test -- app.component.spec.ts --no-coverage
 -- ver pasos de CI.YML EN github/workflows 
+--npm install --save-dev @faker-js/faker
+
 
 
 
