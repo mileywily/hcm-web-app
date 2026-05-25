@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/angular';
+import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { LoginComponent } from './login.component';
 import { LoginUseCase } from '../../application/use-cases/login.use-case';
@@ -84,6 +84,7 @@ describe('LoginComponent', () => {
   it('debe navegar al menu-principal tras login exitoso', async () => {
     const mockEmployee = { siglado: 'admin', ci: '123' };
     mockLoginUseCase['execute'].mockReturnValue(of({ employee: mockEmployee, token: '12345' }));
+
     await setup();
 
     await userEvent.type(screen.getByLabelText(/Usuario/i), 'admin');
@@ -91,7 +92,10 @@ describe('LoginComponent', () => {
     await userEvent.click(screen.getByRole('button', { name: /Acceder/i }));
 
     // 4. Aserción actualizada al nuevo método
-    expect(mockAuthState['setSession']).toHaveBeenCalledWith(mockEmployee, '12345');
-    //expect(mockRouter['navigate']).toHaveBeenCalledWith(['/menu-principal']);
+    await waitFor(() => {
+      // Estas aserciones se reevaluarán hasta que pasen o el test falle por timeout
+      expect(mockAuthState['setSession']).toHaveBeenCalledWith(mockEmployee, '12345');
+      //expect(mockRouter['navigate']).toHaveBeenCalledWith(['/menu-principal']);
+    });
   });
 });
