@@ -1,0 +1,41 @@
+<div class="wrapper">
+  <app-navbar></app-navbar>
+
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6"></div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <!-- Breadcrumbs -->
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        <app-menu
+          (enviar)="onMenuEnviar($event)"
+          [activarCitas]="permissions().hasCitasAdmin || permissions().hasCitasAnalyst"
+          [activarTriaje]="
+            permissions().hasTriajeAdmin ||
+            permissions().hasEstudiosAnalyst ||
+            permissions().hasImagenAnalyst ||
+            permissions().hasLabAnalyst
+          "
+          [activarElectivas]="
+            permissions().hasElectivasAdmin ||
+            permissions().hasQuirurgicoAnalyst ||
+            permissions().hasOncologicoAnalyst
+          "
+        >
+        </app-menu>
+      </div>
+    </section>
+  </div>
+
+  <app-footer></app-footer>
+</div>

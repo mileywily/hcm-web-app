@@ -1,6 +1,6 @@
 import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
-//import { AuthStateService } from '../auth/auth-state.service';
+
 import { AuthStateService } from '../auth/aplication/auth-state.service';
 // Si el usuario ya tiene token, lo pateamos directo al menú principal
 export const publicGuard: CanActivateFn = () => {
