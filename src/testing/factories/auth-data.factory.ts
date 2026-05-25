@@ -1,7 +1,21 @@
 import { faker } from '@faker-js/faker';
 import { Employee } from '../../app/features/auth/domain/models/employee.model';
 
-export const createMockUser = (overrides = {}) => ({
+// 1. Definimos la interfaz explícita para las credenciales si no existe en el dominio
+export interface UserCredentials {
+  username: string;
+  password?: string;
+  ci: string;
+}
+
+/* export const createMockUser = (overrides = {}) => ({
+  username: faker.internet.userName(),
+  password: faker.internet.password({ length: 12 }),
+  ci: faker.string.numeric(8),
+  ...overrides,
+});
+ */
+export const createMockUser = (overrides: Partial<UserCredentials> = {}): UserCredentials => ({
   username: faker.internet.userName(),
   password: faker.internet.password({ length: 12 }),
   ci: faker.string.numeric(8),
@@ -29,3 +43,16 @@ export const createMockLoginResponse = (
   employee: createMockEmployee(overrides.employee),
   token: overrides.token ?? 'mock_jwt_token_playwright_123',
 });
+
+export const createExpiredMockToken = (): string => {
+  // Fecha: 01 Enero 2000
+  const headerObj = { alg: 'HS256', typ: 'JWT' };
+  const payloadObj = { sub: '12345678', exp: 946684800 };
+
+  // Codificación Base64Url requerida por el estándar JWT
+  const header = Buffer.from(JSON.stringify(headerObj)).toString('base64');
+  const payload = Buffer.from(JSON.stringify(payloadObj)).toString('base64');
+  const signature = 'mock_invalid_signature_e2e';
+
+  return `${header}.${payload}.${signature}`;
+};

@@ -148,7 +148,23 @@ Regla de Crecimiento: Si un módulo supera las 500 líneas de lógica, es obliga
 
 \* \*\*Cero Humo: Si una prueba solo verifica que un componente "se crea", es considerada "humo" y debe ser reemplazada por una prueba de comportamiento real o eliminada.
 
+Manejo de Asincronía Moderno (Prohibido fakeAsync): Queda estrictamente prohibido el uso de fakeAsync, tick() o flush() de Angular. Para evaluar flujos asíncronos (RxJS, Promesas o Signals deferidos), la IA debe utilizar exclusivamente waitFor o las consultas asíncronas findByRole / findByText de @testing-library/angular.
+
+Fronteras de Mocking (Cero Espionaje Interno): Está prohibido hacer jest.spyOn sobre métodos privados o públicos del propio componente que se está probando. Solo se permite mockear las dependencias externas inyectadas (Use Cases, Facades, Services) usando jest.fn() o retornando Observables estáticos (of(), throwError()).
+
+Estado Inicial Explícito: La IA debe inicializar el estado de los mocks antes de la primera detección de cambios en el bloque Arrange. No debe confiar en que el componente resuelva undefined graciosamente si la arquitectura exige datos.
+
 \* \*\*Toda prueba E2E o de integración generada debe utilizar el Page Object Model (POM) si el flujo involucra más de 3 interacciones, y debe utilizar selectores basados en Roles ARIA. Queda \* \*\*prohibido el uso de selectores CSS basados en clases o IDs de estilo.
+Al solicitar la creación de pruebas unitarias o E2E, la IA debe actuar como el "Usuario Final". Debe estructurar su código mentalmente respondiendo a: 1. ¿Qué ve el usuario? 2. ¿Qué datos ingresa? 3. ¿Qué botón presiona? 4. ¿Qué cambio observable espera? Cualquier código generado que no responda a este flujo debe ser descartado antes de la respuesta.
+Agrega estas reglas para evitar la "navegación fantasma" y garantizar que las pruebas E2E sean herméticas y resilientes:
+
+Pruebas Herméticas (Network Interception): Queda prohibido escribir pruebas E2E que dependan de un backend vivo o base de datos poblada. La IA debe utilizar obligatoriamente page.route('/*', ...) para interceptar las peticiones HTTP (REST/GraphQL) y devolver respuestas simuladas utilizando las Factorías de Datos del proyecto.
+
+Tolerancia Cero a Tiempos Muertos (Anti-Flakiness): Está estrictamente prohibido el uso de esperas duras como page.waitForTimeout(). La IA debe depender exclusivamente de las aserciones web-first de Playwright (ej. await expect(locator).toBeVisible()) que incluyen auto-reintento dinámico.
+
+Separación de Responsabilidades en POM: El Page Object Model (POM) debe contener únicamente Localizadores (Locators) y Acciones (Actions). Queda estrictamente prohibido colocar aserciones (expect) dentro de las clases del POM. Las aserciones pertenecen exclusivamente al archivo .spec.ts.
+
+Interacción Orgánica (Eventos Nativos): Si un componente (ej. PrimeNG) requiere validación por pérdida de foco, la IA debe incluir comandos de teclado orgánicos como await locator.press('Tab') en lugar de invocar eventos directamente sobre el DOM.
 
 \* \*\*Estrategia de Testing: Test Data Factories
 
@@ -214,8 +230,10 @@ Regla de Crecimiento: Si un módulo supera las 500 líneas de lógica, es obliga
 
 \* \*\*Boy Scout Rule:\*\* Deja el código más limpio de como lo encontraste.
 
-
-
+* **Tipado Estricto en Mocks (Resolución de Conflictos TS):** Queda estrictamente prohibido el uso de `any` para sortear errores de compilación (`ts(2322)`) al momento de crear mocks. La IA y los desarrolladores deben aplicar estas dos técnicas:
+  1. **Tipado de Funciones Espía:** Al declarar la estructura de un servicio mockeado, se debe utilizar `jest.MockedFunction<Clase['metodo']>` en lugar de `jest.fn()`. Esto asegura que TypeScript preserve la firma original y exponga métodos como `.mockReturnValue()`.
+  2. **Casteo Seguro de Entidades (Double Casting):** Cuando se simulan retornos de entidades de dominio complejas y el test solo requiere un subconjunto de propiedades (o simplificaciones como strings), se debe aplicar un casteo de doble paso usando `as unknown as TipoDestino` (ej. `['ADMIN'] as unknown as Role[]`). Esto satisface al compilador sin violar la seguridad de tipos.
+* **Mocks de Funciones Void (Linter Compliance):** Para cumplir estrictamente con la regla `@typescript-eslint/no-empty-function`, los asistentes de IA y desarrolladores tienen prohibido generar bloques vacíos como `.mockImplementation(() => {})` al simular métodos nativos o servicios que no retornan valor (ej. `localStorage.setItem`). Se debe utilizar obligatoriamente `.mockReturnValue(undefined)` para garantizar que el compilador de TypeScript y el linter pasen exitosamente en los pipelines de CI/CD.
 \## 5. Gobernanza Técnica y Ética
 
 \* \*\*ADR (Architecture Decision Record):\*\* Obligatorio registrar toda decisión arquitectónica significativa en `/docs/adr`.

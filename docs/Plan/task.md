@@ -32,6 +32,7 @@
 - [x] npm test -- app.component.spec.ts --no-coverage
 -- ver pasos de CI.YML EN github/workflows 
 --npm install --save-dev @faker-js/faker
+npm run coverage   
 
 
 

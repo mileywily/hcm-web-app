@@ -51,10 +51,9 @@ export class LoginComponent {
     this.errorMessage.set('');
 
     if (this.form.invalid) {
-      //console.log('Formulario inválido');
       return;
     }
-
+    //console.log('✅ Formulario VÁLIDO. Ejecutando UseCase...');
     this.isLoading.set(true);
 
     this.loginUseCase
@@ -68,8 +67,8 @@ export class LoginComponent {
           // Delegamos la persistencia al servicio de estado puro
           this.authState.setSession(result.employee, result.token);
 
-          console.log('¿Está autenticado?', this.authState.isAuthenticated());
-          console.log('Token en storage:', this.authState.getToken());
+          // console.log('¿Está autenticado?', this.authState.isAuthenticated());
+          // console.log('Token en storage:', this.authState.getToken());
 
           this.router.navigate(['/menu-principal']);
         },
