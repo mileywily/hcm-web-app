@@ -52,4 +52,14 @@ npm run build	Genera el artefacto de producción.
 npm test	Ejecuta la suite de pruebas mediante Jest.
 npm run e2e 	Ejecuta la suite de pruebas de integracion mediante Playwright.
 
+## Estrategia de Testing (DoD 80%+)
+Este proyecto utiliza una estrategia de Testing Aislado.
+
+Sin TestBed: Utilizamos inyección manual vía inject() interceptado para maximizar el rendimiento.
+
+Cobertura 100%: Enfocada exclusivamente en lógica de negocio, servicios y casos de uso.
+
+Test Data Factories: Prohibido el uso de hardcoded data. Cada test es autónomo gracias a nuestras factorías en src/testing/factories/.
+
+Reactividad Real: Usamos signal() real en los mocks para validar comportamientos reactivos.
 
